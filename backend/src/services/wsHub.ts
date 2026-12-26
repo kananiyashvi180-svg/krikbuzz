@@ -1,5 +1,6 @@
 import http from "http";
 import { WebSocket, WebSocketServer } from "ws";
+import { isOriginAllowed } from "../config/cors";
 import { Ball } from "../models/Ball";
 import { Match } from "../models/Match";
 import { serializeMatch } from "./matchStatsService";
@@ -34,6 +35,13 @@ class WebSocketHub {
 
     server.on("upgrade", (req, socket, head) => {
       try {
+        const origin = req.headers.origin;
+        if (origin && !isOriginAllowed(origin)) {
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+
         const parsedUrl = new URL(req.url || "/", "http://localhost");
         if (parsedUrl.pathname !== "/ws") {
           socket.destroy();

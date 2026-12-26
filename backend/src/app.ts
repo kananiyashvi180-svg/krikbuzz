@@ -1,6 +1,6 @@
 import cors from "cors";
 import express from "express";
-import { env } from "./config/env";
+import { isOriginAllowed } from "./config/cors";
 import { errorHandler } from "./middleware/errorHandler";
 import { authRouter } from "./routes/authRoutes";
 import { healthRouter } from "./routes/healthRoutes";
@@ -10,32 +10,22 @@ import { matchRouter } from "./routes/matchRoutes";
 export function createApp() {
   const app = express();
 
-  const allowedOrigins = env.clientUrl
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const corsOptions: cors.CorsOptions = {
+    origin: (origin, callback) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      callback(null, isOriginAllowed(origin));
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    optionsSuccessStatus: 204,
+  };
 
-  app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin) {
-          callback(null, true);
-          return;
-        }
-        if (
-          allowedOrigins.includes("*") ||
-          allowedOrigins.includes(origin) ||
-          /^http:\/\/localhost:\d+$/.test(origin) ||
-          /^http:\/\/127\.0\.0\.1:\d+$/.test(origin)
-        ) {
-          callback(null, true);
-          return;
-        }
-        callback(null, false);
-      },
-      credentials: true,
-    })
-  );
+  app.use(cors(corsOptions));
+  app.options("*", cors(corsOptions));
 
   app.use(express.json({ limit: "1mb" }));
 

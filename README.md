@@ -43,15 +43,15 @@ krikbuzz/
 | `MONGODB_URI` | MongoDB Atlas or local connection string | `mongodb+srv://...` |
 | `JWT_SECRET` | Secret key for signing JWT auth tokens | `your-random-secret` |
 | `GEMINI_API_KEY` | Google Gemini API key for AI commentary, chat moderation, Ask the Match | `AIza...` |
-| `CLIENT_URL` | Allowed frontend origin for CORS | `https://your-app.vercel.app` |
+| `CLIENT_URL` | Allowed frontend origin for CORS | `https://krikbuzz-live-seven-gamma.vercel.app` |
 | `ADMIN_EMAIL` | Email(s) granted `admin` role at signup (comma-separated supported) | `admin@krikbuzz.live` |
 
 ### Frontend (`frontend/.env.local`)
 
 | Variable | Description | Example |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | Backend REST API base URL | `https://krikbuzz-live-api.onrender.com` |
-| `NEXT_PUBLIC_WS_URL` | Backend WebSocket base URL | `wss://krikbuzz-live-api.onrender.com` |
+| `NEXT_PUBLIC_API_URL` | Backend REST API base URL | `https://krikbuzz-live-backend.onrender.com` |
+| `NEXT_PUBLIC_WS_URL` | Backend WebSocket base URL | `wss://krikbuzz-live-backend.onrender.com` |
 
 ## Local Setup
 

@@ -80,6 +80,11 @@ export function ScoreboardHeader({ match, balls, connectionState }: ScoreboardHe
               <Wifi className="h-3.5 w-3.5" />
               WS Real-Time
             </span>
+          ) : connectionState === "offline" ? (
+            <span className="inline-flex items-center gap-1.5 text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-full px-2.5 py-1 font-medium">
+              <WifiOff className="h-3.5 w-3.5" />
+              Offline
+            </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-full px-2.5 py-1 font-medium">
               <WifiOff className="h-3.5 w-3.5 animate-pulse" />

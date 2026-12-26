@@ -455,4 +455,71 @@ describe("Krikbuzz Live Backend Verification Suite", () => {
     assert.ok(seqAfter > seqBefore, "Auto-simulator should advance at least 1 delivery in ~3.4s");
     assert.ok(seqAfter <= seqBefore + 2, "Singleton guard prevents duplicate concurrent simulators");
   });
+
+  it("10. CORS and WebSocket origin validation enforce Vercel production origin in production", async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevClientUrl = process.env.CLIENT_URL;
+    process.env.NODE_ENV = "production";
+    process.env.CLIENT_URL = "https://krikbuzz-live-seven-gamma.vercel.app";
+
+    try {
+      const vercelOrigin = "https://krikbuzz-live-seven-gamma.vercel.app";
+      const evilOrigin = "https://evil-attacker.example.com";
+
+      const allowedPreflight = await fetch(`${baseUrl}/api/matches/demo/ask`, {
+        method: "OPTIONS",
+        headers: {
+          Origin: vercelOrigin,
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "Content-Type, Authorization",
+        },
+      });
+      assert.equal(allowedPreflight.status, 204);
+      assert.equal(allowedPreflight.headers.get("access-control-allow-origin"), vercelOrigin);
+
+      const blockedRes = await fetch(`${baseUrl}/api/health`, {
+        headers: { Origin: evilOrigin },
+      });
+      assert.equal(blockedRes.headers.get("access-control-allow-origin"), null);
+
+      // WebSocket with disallowed origin MUST fail upgrade with 403
+      await assert.rejects(
+        () =>
+          new Promise<void>((resolve, reject) => {
+            const badWs = new WebSocket(`${wsBaseUrl}/ws?matchId=demo&since=0`, {
+              headers: { Origin: evilOrigin },
+            });
+            badWs.on("open", () => {
+              badWs.close();
+              resolve();
+            });
+            badWs.on("unexpected-response", (_req, res) => {
+              reject(new Error(`Rejected with status ${res.statusCode}`));
+            });
+            badWs.on("error", reject);
+          }),
+        /403/
+      );
+
+      // WebSocket with allowed Vercel origin succeeds and completes initial snapshot
+      const goodWs = new WebSocket(`${wsBaseUrl}/ws?matchId=demo&since=0`, {
+        headers: { Origin: vercelOrigin },
+      });
+      await new Promise<void>((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error("WS snapshot timeout")), 4000);
+        goodWs.on("message", (raw) => {
+          const msg = JSON.parse(raw.toString());
+          if (msg.type === "snapshot") {
+            clearTimeout(t);
+            resolve();
+          }
+        });
+        goodWs.on("error", reject);
+      });
+      goodWs.close();
+    } finally {
+      process.env.NODE_ENV = prevNodeEnv;
+      process.env.CLIENT_URL = prevClientUrl;
+    }
+  });
 });

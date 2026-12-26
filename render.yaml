@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: krikbuzz-live-api
+    name: krikbuzz-live-backend
     runtime: node
     rootDir: backend
     plan: free
@@ -19,6 +19,6 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: CLIENT_URL
-        sync: false
+        value: https://krikbuzz-live-seven-gamma.vercel.app
       - key: ADMIN_EMAIL
         sync: false

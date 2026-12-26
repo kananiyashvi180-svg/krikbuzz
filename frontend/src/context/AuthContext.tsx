@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import {
+  ApiError,
   fetchCurrentUser,
   loginUser,
   signupUser,
@@ -38,11 +39,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!active) return;
         setToken(saved);
         setUser(verifiedUser);
-      } catch {
-        localStorage.removeItem(TOKEN_STORAGE_KEY);
-        if (!active) return;
-        setToken(null);
-        setUser(null);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) {
+          localStorage.removeItem(TOKEN_STORAGE_KEY);
+          if (active) {
+            setToken(null);
+            setUser(null);
+          }
+        }
       } finally {
         if (active) setLoading(false);
       }

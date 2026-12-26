@@ -1,11 +1,27 @@
 import http from "http";
 import { createApp } from "./app";
+import { getAllowedOrigins } from "./config/cors";
 import { env } from "./config/env";
 import { connectDatabase, disconnectDatabase } from "./db/connect";
 import { matchSimulator } from "./services/simulatorService";
 import { wsHub } from "./services/wsHub";
 
+function validateProductionEnvironment(): void {
+  if (env.nodeEnv !== "production") return;
+
+  if (!process.env.MONGODB_URI || /127\.0\.0\.1|localhost/.test(env.mongodbUri)) {
+    throw new Error("MONGODB_URI must be set to a valid MongoDB Atlas URI in production");
+  }
+  if (!process.env.JWT_SECRET || env.jwtSecret === "krikbuzz-dev-jwt-secret-change-in-prod") {
+    throw new Error("JWT_SECRET must be set to a secure production secret");
+  }
+  if (!process.env.CLIENT_URL) {
+    console.warn("CLIENT_URL not explicitly set; allowing configured Vercel production origins.");
+  }
+}
+
 async function startServer() {
+  validateProductionEnvironment();
   await connectDatabase(env.mongodbUri);
   await matchSimulator.ensureMatchesSeeded();
 
@@ -18,8 +34,9 @@ async function startServer() {
     matchSimulator.start();
   }
 
-  server.listen(env.port, () => {
-    console.log(`Krikbuzz Live backend listening on port ${env.port}`);
+  server.listen(env.port, "0.0.0.0", () => {
+    console.log(`Krikbuzz Live backend listening on 0.0.0.0:${env.port}`);
+    console.log(`Allowed CORS origins: ${getAllowedOrigins().join(", ")}`);
   });
 
   const shutdown = async (signal: string) => {

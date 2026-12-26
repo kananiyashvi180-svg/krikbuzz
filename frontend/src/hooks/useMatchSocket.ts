@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ApiError,
   fetchChatMessages,
   fetchMatchDetail,
   fetchMatchLeaderboard,
+  getBackendConfigError,
   getWsUrl,
 } from "../lib/api";
 import {
@@ -25,12 +27,12 @@ export function useMatchSocket(matchId: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdatedSeq, setLastUpdatedSeq] = useState<number>(0);
+  const [reloadNonce, setReloadNonce] = useState<number>(0);
 
   const lastSeqRef = useRef<number>(0);
   const seenSeqsRef = useRef<Set<number>>(new Set());
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mountedRef = useRef(true);
 
   const mergeBalls = useCallback((incoming: BallEvent[]) => {
     if (!incoming.length) return;
@@ -50,67 +52,67 @@ export function useMatchSocket(matchId: string) {
       if (!added) return prev;
       next.sort((a, b) => a.seq - b.seq);
       setLastUpdatedSeq(lastSeqRef.current);
-      // Keep recent 120 deliveries for smooth UI rendering
       return next.slice(-120);
     });
   }, []);
 
-  const loadInitialData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    seenSeqsRef.current = new Set();
-    lastSeqRef.current = 0;
-
-    try {
-      const [detail, chat, lb] = await Promise.all([
-        fetchMatchDetail(matchId),
-        fetchChatMessages(matchId),
-        fetchMatchLeaderboard(matchId),
-      ]);
-
-      if (!mountedRef.current) return;
-
-      setMatch(detail.match);
-      const currentCycleBalls = detail.balls.filter(
-        (b) => b.cycleNumber === detail.match.cycleNumber
-      );
-      seenSeqsRef.current = new Set(currentCycleBalls.map((b) => b.seq));
-      const maxSeq = detail.balls.reduce((max, b) => Math.max(max, b.seq), detail.match.lastSeq || 0);
-      lastSeqRef.current = maxSeq;
-      setLastUpdatedSeq(maxSeq);
-      setBalls(currentCycleBalls);
-      setChatMessages(chat);
-      setLeaderboard(lb);
-    } catch (err) {
-      if (!mountedRef.current) return;
-      setError(err instanceof Error ? err.message : "Failed to load match");
-    } finally {
-      if (mountedRef.current) {
-        setLoading(false);
+  const closeActiveSocket = useCallback(() => {
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+    if (wsRef.current) {
+      const existing = wsRef.current;
+      wsRef.current = null;
+      existing.onopen = null;
+      existing.onmessage = null;
+      existing.onerror = null;
+      existing.onclose = null;
+      if (
+        existing.readyState === WebSocket.OPEN ||
+        existing.readyState === WebSocket.CONNECTING
+      ) {
+        existing.close();
       }
     }
-  }, [matchId]);
+  }, []);
+
+  const configError = getBackendConfigError();
 
   useEffect(() => {
-    mountedRef.current = true;
+    if (configError) return;
+    let cancelled = false;
     let attempt = 0;
 
     const connectWs = () => {
-      if (!mountedRef.current) return;
+      if (cancelled) return;
+
+      closeActiveSocket();
       setConnectionState(attempt === 0 ? "connecting" : "reconnecting");
 
-      const url = getWsUrl(matchId, lastSeqRef.current);
-      const ws = new WebSocket(url);
+      let wsUrl = "";
+      try {
+        wsUrl = getWsUrl(matchId, lastSeqRef.current);
+      } catch (err) {
+        setConnectionState("offline");
+        setError(err instanceof Error ? err.message : "WebSocket configuration error");
+        return;
+      }
+
+      const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => {
-        if (!mountedRef.current) return;
+        if (cancelled || wsRef.current !== ws) {
+          ws.close();
+          return;
+        }
         attempt = 0;
         setConnectionState("live");
       };
 
       ws.onmessage = (event) => {
-        if (!mountedRef.current) return;
+        if (cancelled || wsRef.current !== ws) return;
         try {
           const msg = JSON.parse(event.data);
 
@@ -118,7 +120,6 @@ export function useMatchSocket(matchId: string) {
             const incomingBall: BallEvent = msg.ball;
             if (msg.match) {
               setMatch((prevMatch) => {
-                // If cycle rolled over, reset visible balls for clean new cycle
                 if (prevMatch && msg.match.cycleNumber !== prevMatch.cycleNumber) {
                   seenSeqsRef.current = new Set();
                   setBalls([]);
@@ -162,6 +163,8 @@ export function useMatchSocket(matchId: string) {
                 ),
               };
             });
+          } else if (msg.type === "error" && typeof msg.message === "string") {
+            setError(msg.message);
           }
         } catch {
           // Ignore malformed WS frames
@@ -169,7 +172,8 @@ export function useMatchSocket(matchId: string) {
       };
 
       ws.onclose = () => {
-        if (!mountedRef.current) return;
+        if (cancelled || wsRef.current !== ws) return;
+        wsRef.current = null;
         setConnectionState("reconnecting");
         attempt += 1;
         const delayMs = Math.min(5000, 1200 * attempt);
@@ -177,7 +181,9 @@ export function useMatchSocket(matchId: string) {
       };
 
       ws.onerror = () => {
-        ws.close();
+        if (wsRef.current === ws && ws.readyState !== WebSocket.CLOSED) {
+          ws.close();
+        }
       };
     };
 
@@ -191,14 +197,17 @@ export function useMatchSocket(matchId: string) {
           fetchChatMessages(matchId),
           fetchMatchLeaderboard(matchId),
         ]);
-        if (!mountedRef.current) return;
+        if (cancelled) return;
 
         setMatch(detail.match);
         const currentCycleBalls = detail.balls.filter(
           (b) => b.cycleNumber === detail.match.cycleNumber
         );
         seenSeqsRef.current = new Set(currentCycleBalls.map((b) => b.seq));
-        const maxSeq = detail.balls.reduce((max, b) => Math.max(max, b.seq), detail.match.lastSeq || 0);
+        const maxSeq = detail.balls.reduce(
+          (max, b) => Math.max(max, b.seq),
+          detail.match.lastSeq || 0
+        );
         lastSeqRef.current = maxSeq;
         setLastUpdatedSeq(maxSeq);
         setBalls(currentCycleBalls);
@@ -206,10 +215,15 @@ export function useMatchSocket(matchId: string) {
         setLeaderboard(lb);
         setError(null);
       } catch (err) {
-        if (!mountedRef.current) return;
+        if (cancelled) return;
         setError(err instanceof Error ? err.message : "Failed to load match");
+        if (err instanceof ApiError && err.code === "BACKEND_NOT_CONFIGURED") {
+          setConnectionState("offline");
+          setLoading(false);
+          return;
+        }
       } finally {
-        if (mountedRef.current) {
+        if (!cancelled) {
           setLoading(false);
           connectWs();
         }
@@ -219,16 +233,15 @@ export function useMatchSocket(matchId: string) {
     void initAndConnect();
 
     return () => {
-      mountedRef.current = false;
-      if (reconnectTimerRef.current) {
-        clearTimeout(reconnectTimerRef.current);
-      }
-      if (wsRef.current) {
-        wsRef.current.onclose = null;
-        wsRef.current.close();
-      }
+      cancelled = true;
+      closeActiveSocket();
     };
-  }, [matchId, mergeBalls]);
+  }, [matchId, reloadNonce, configError, mergeBalls, closeActiveSocket]);
+
+  const reload = useCallback(() => {
+    setLoading(true);
+    setReloadNonce((n) => n + 1);
+  }, []);
 
   const appendLocalChat = useCallback((message: ChatMessageItem) => {
     setChatMessages((prev) => {
@@ -251,11 +264,11 @@ export function useMatchSocket(matchId: string) {
     balls,
     chatMessages,
     leaderboard,
-    connectionState,
-    loading,
-    error,
+    connectionState: configError ? ("offline" as WsConnectionState) : connectionState,
+    loading: configError ? false : loading,
+    error: configError || error,
     lastUpdatedSeq,
-    reload: loadInitialData,
+    reload,
     appendLocalChat,
     refreshLeaderboard,
   };

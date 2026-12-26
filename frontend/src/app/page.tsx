@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import { BallPill } from "../components/BallPill";
 import { MatchCard } from "../components/MatchCard";
 import { useMatchSocket } from "../hooks/useMatchSocket";
-import { fetchMatches } from "../lib/api";
+import { fetchMatches, getBackendConfigError } from "../lib/api";
 import { MatchData } from "../lib/types";
 
 export default function HomePage() {
@@ -24,8 +24,12 @@ export default function HomePage() {
   const [loadingMatches, setLoadingMatches] = useState(true);
   const [matchesError, setMatchesError] = useState<string | null>(null);
 
+  const configError = getBackendConfigError();
+
   useEffect(() => {
+    if (configError) return;
     let active = true;
+
     const load = async () => {
       try {
         const list = await fetchMatches();
@@ -47,7 +51,10 @@ export default function HomePage() {
       active = false;
       clearInterval(poll);
     };
-  }, []);
+  }, [configError]);
+
+  const effectiveLoading = configError ? false : loadingMatches;
+  const effectiveError = configError || matchesError;
 
   const featured = liveDemo || matches.find((m) => m.matchId === "demo") || matches[0] || null;
   const activeInn = featured?.activeInnings;
@@ -132,8 +139,8 @@ export default function HomePage() {
                   Krikbuzz Live Match Centre
                 </h1>
                 <p className="text-sm text-slate-300">
-                  {matchesError
-                    ? `Backend connection pending: ${matchesError}`
+                  {effectiveError
+                    ? `Backend connection pending: ${effectiveError}`
                     : "Connecting to live match telemetry..."}
                 </p>
               </div>
@@ -261,14 +268,14 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {loadingMatches ? (
+        {effectiveLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="h-52 rounded-2xl glass-card animate-pulse" />
             <div className="h-52 rounded-2xl glass-card animate-pulse" />
           </div>
         ) : matches.length === 0 ? (
           <div className="glass-card rounded-2xl p-6 text-sm text-slate-400">
-            No matches found. Make sure the backend API is running.
+            {effectiveError || "No matches found. Make sure the backend API is running."}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

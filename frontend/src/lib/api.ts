@@ -8,13 +8,72 @@ import {
   User,
 } from "./types";
 
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
-).replace(/\/+$/, "");
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+
+function isLocalhostUrl(url: string): boolean {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url) ||
+    /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url);
+}
+
+function normalizeUrl(raw?: string): string {
+  return (raw || "").trim().replace(/\/+$/, "");
+}
+
+function resolveApiBaseUrl(): string {
+  const configured = normalizeUrl(process.env.NEXT_PUBLIC_API_URL);
+  if (!IS_PRODUCTION) {
+    return configured || "http://localhost:5000";
+  }
+  if (!configured || isLocalhostUrl(configured)) {
+    return "";
+  }
+  return configured;
+}
+
+function resolveWsBaseUrl(apiBase: string): string {
+  const configuredWs = normalizeUrl(process.env.NEXT_PUBLIC_WS_URL);
+  if (!IS_PRODUCTION) {
+    return configuredWs || apiBase.replace(/^http/i, "ws");
+  }
+  if (configuredWs && !isLocalhostUrl(configuredWs)) {
+    if (apiBase.startsWith("https://") && configuredWs.startsWith("ws://")) {
+      return configuredWs.replace(/^ws:\/\//i, "wss://");
+    }
+    return configuredWs;
+  }
+  if (!apiBase) return "";
+  return apiBase.replace(/^https:\/\//i, "wss://").replace(/^http:\/\//i, "ws://");
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
+export const WS_BASE_URL = resolveWsBaseUrl(API_BASE_URL);
+
+export function getBackendConfigError(): string | null {
+  if (!IS_PRODUCTION) return null;
+
+  const rawApi = normalizeUrl(process.env.NEXT_PUBLIC_API_URL);
+  const rawWs = normalizeUrl(process.env.NEXT_PUBLIC_WS_URL);
+
+  if (!rawApi) {
+    return "Production backend API URL is not configured. Set NEXT_PUBLIC_API_URL and NEXT_PUBLIC_WS_URL in Vercel and trigger a fresh production deployment.";
+  }
+  if (isLocalhostUrl(rawApi) || (rawWs && isLocalhostUrl(rawWs))) {
+    return "Production backend URL cannot point to localhost. Update NEXT_PUBLIC_API_URL and NEXT_PUBLIC_WS_URL in Vercel and redeploy.";
+  }
+  return null;
+}
 
 export function getWsUrl(matchId: string, since: number): string {
-  const explicitWs = process.env.NEXT_PUBLIC_WS_URL?.replace(/\/+$/, "");
-  const base = explicitWs || API_BASE_URL.replace(/^http/i, "ws");
+  const configError = getBackendConfigError();
+  if (configError || !WS_BASE_URL) {
+    throw new ApiError(503, configError || "WebSocket backend URL is not configured", "WS_NOT_CONFIGURED");
+  }
+
+  let base = WS_BASE_URL;
+  if (typeof window !== "undefined" && window.location.protocol === "https:" && base.startsWith("ws://")) {
+    base = base.replace(/^ws:\/\//i, "wss://");
+  }
+
   return `${base}/ws?matchId=${encodeURIComponent(matchId)}&since=${encodeURIComponent(String(since))}`;
 }
 
@@ -44,6 +103,15 @@ async function apiFetch<T>(
     body?: unknown;
   } = {}
 ): Promise<T> {
+  const configError = getBackendConfigError();
+  if (configError || !API_BASE_URL) {
+    throw new ApiError(
+      503,
+      configError || "Backend API URL is not configured",
+      "BACKEND_NOT_CONFIGURED"
+    );
+  }
+
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
@@ -87,7 +155,9 @@ export async function fetchMatchDetail(matchId: string): Promise<{
   match: MatchData;
   balls: BallEvent[];
 }> {
-  return apiFetch<{ match: MatchData; balls: BallEvent[] }>(`/api/matches/${encodeURIComponent(matchId)}`);
+  return apiFetch<{ match: MatchData; balls: BallEvent[] }>(
+    `/api/matches/${encodeURIComponent(matchId)}`
+  );
 }
 
 export async function fetchBallsSince(matchId: string, since: number): Promise<BallEvent[]> {
