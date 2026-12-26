@@ -12,17 +12,16 @@ export function getBallLabel(ball: BallEvent): string {
 export function BallPill({ ball, size = "md" }: { ball: BallEvent; size?: "sm" | "md" }) {
   const label = getBallLabel(ball);
 
-  let style =
-    "bg-slate-800/80 text-slate-200 border-slate-700/80";
+  let style = "bg-slate-800/80 text-slate-200 border-slate-700/80";
   if (ball.isWicket) {
     style =
       "bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-[0_0_12px_rgba(244,63,94,0.28)]";
   } else if (ball.isSix || ball.runs === 6) {
     style =
-      "bg-indigo-500/25 text-indigo-200 border-indigo-400/60 shadow-[0_0_14px_rgba(99,102,241,0.35)]";
+      "bg-cyan-500/25 text-cyan-100 border-cyan-400/60 shadow-[0_0_14px_rgba(34,211,238,0.35)]";
   } else if (ball.isBoundary || ball.runs === 4) {
     style =
-      "bg-sky-500/25 text-sky-200 border-sky-400/60 shadow-[0_0_14px_rgba(0,180,255,0.35)]";
+      "bg-blue-500/25 text-sky-200 border-sky-400/60 shadow-[0_0_14px_rgba(14,165,233,0.35)]";
   } else if (ball.extraType !== "none") {
     style = "bg-amber-500/20 text-amber-300 border-amber-400/45";
   } else if (ball.runs === 0) {

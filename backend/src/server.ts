@@ -35,7 +35,7 @@ async function startServer() {
   }
 
   server.listen(env.port, "0.0.0.0", () => {
-    console.log(`Krikbuzz Live backend listening on 0.0.0.0:${env.port}`);
+    console.log(`PITCHPULSE backend listening on 0.0.0.0:${env.port}`);
     console.log(`Allowed CORS origins: ${getAllowedOrigins().join(", ")}`);
   });
 
@@ -57,3 +57,4 @@ startServer().catch((err) => {
   console.error("Fatal startup error:", err);
   process.exit(1);
 });
+

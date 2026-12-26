@@ -17,9 +17,15 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Krikbuzz Live — Real-Time Cricket Match Centre with AI",
+  title: "PITCHPULSE — Every Ball. Every Moment. Every Emotion.",
   description:
-    "Live ball-by-ball cricket scoreboards, WebSocket streaming, AI commentary, over predictions, fan chat, and grounded Ask the Match AI.",
+    "PITCHPULSE is a real-time cricket match centre featuring WebSocket ball-by-ball scoreboards, AI broadcast commentary, over predictions, fan chat, and grounded Ask the Match AI.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+  },
 };
 
 export default function RootLayout({
@@ -29,17 +35,25 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${plusJakarta.variable} ${jetbrainsMono.variable} dark`}>
-      <body className="font-sans antialiased text-slate-100 selection:bg-sky-500/30 selection:text-sky-100">
+      <body className="font-sans antialiased text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-100">
         <AuthProvider>
-          <div className="min-h-screen flex flex-col">
+          <div className="min-h-screen flex flex-col overflow-x-hidden">
             <Navbar />
-            <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24 lg:pb-12">
+            <main className="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 lg:pb-12 min-w-0">
               {children}
             </main>
-            <footer className="hidden lg:block border-t border-sky-500/10 bg-[#040814]/80 py-5 text-xs text-slate-500">
-              <div className="max-w-7xl mx-auto px-8 flex items-center justify-between">
-                <span>Krikbuzz Live &mdash; Real-Time Cricket Match Centre</span>
-                <span>Powered by WebSockets, MongoDB &amp; Google Gemini AI</span>
+            <footer className="hidden lg:block border-t border-sky-500/15 bg-[#040814]/90 py-6 text-xs text-slate-400">
+              <div className="max-w-[1440px] mx-auto px-8 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="font-bold tracking-tight text-white">
+                    PITCH<span className="text-sky-400">PULSE</span>
+                  </span>
+                  <span className="text-slate-600">&bull;</span>
+                  <span>Every Ball. Every Moment. Every Emotion.</span>
+                </div>
+                <span className="text-slate-500">
+                  Real-Time Cricket Telemetry &bull; WebSockets &bull; MongoDB &bull; Google Gemini AI
+                </span>
               </div>
             </footer>
           </div>

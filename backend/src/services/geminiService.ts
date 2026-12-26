@@ -423,7 +423,7 @@ export async function answerMatchQuestion(matchId: string, question: string): Pr
 
   const aiAnswer = await callGeminiWithTimeout(
     `Verified Stored Match Data (from MongoDB):\n${JSON.stringify(stats, null, 2)}\n\nUser Question: ${question}`,
-    "You are Krikbuzz Ask the Match AI. Answer the user's question concisely using ONLY the verified JSON match statistics provided. NEVER invent player names, scores, wickets, overs, weather, umpires, or match outcomes. If the requested fact is absent or cannot be computed from the JSON, explicitly state that the data is not available in the stored match records.",
+    "You are PITCHPULSE Ask the Match AI. Answer the user's question concisely using ONLY the verified JSON match statistics provided. NEVER invent player names, scores, wickets, overs, weather, umpires, or match outcomes. If the requested fact is absent or cannot be computed from the JSON, explicitly state that the data is not available in the stored match records.",
     5500,
     0.1
   );

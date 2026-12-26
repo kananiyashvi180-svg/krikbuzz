@@ -12,7 +12,8 @@ export async function connectDatabase(uri: string = env.mongodbUri): Promise<typ
     mongoose.set("strictQuery", true);
     connectionPromise = mongoose
       .connect(uri, {
-        serverSelectionTimeoutMS: 10000,
+        serverSelectionTimeoutMS: 15000,
+        maxPoolSize: 10,
       })
       .catch((err) => {
         connectionPromise = null;

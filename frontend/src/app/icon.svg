@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ppGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="50%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#050B18" />
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#ppGrad)" stroke-opacity="0.5" stroke-width="2" />
+  <path
+    d="M12 34H21L26 20L32 45L38 25L43 34H52"
+    stroke="url(#ppGrad)"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="52" cy="34" r="3.5" fill="#22D3EE" />
+</svg>

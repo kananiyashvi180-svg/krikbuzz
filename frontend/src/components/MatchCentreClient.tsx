@@ -30,10 +30,20 @@ export function MatchCentreClient({ matchId }: { matchId: string }) {
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-56 rounded-2xl glass-card" />
+        <div className="flex items-center justify-between">
+          <div className="h-4 w-28 rounded bg-white/10" />
+          <div className="h-4 w-32 rounded bg-white/10" />
+        </div>
+        <div className="h-60 rounded-3xl pp-card" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 h-96 rounded-2xl glass-card" />
-          <div className="lg:col-span-5 h-96 rounded-2xl glass-card" />
+          <div className="lg:col-span-7 space-y-6">
+            <div className="h-80 rounded-2xl pp-card" />
+            <div className="h-48 rounded-2xl pp-card" />
+          </div>
+          <div className="lg:col-span-5 space-y-6">
+            <div className="h-72 rounded-2xl pp-card" />
+            <div className="h-72 rounded-2xl pp-card" />
+          </div>
         </div>
       </div>
     );

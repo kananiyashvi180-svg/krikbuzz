@@ -2,32 +2,37 @@
   "name": "krikbuzz-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Krikbuzz Live Backend API, Simulator, WebSocket & Gemini AI",
+  "description": "PITCHPULSE Live Backend API, Simulator, WebSocket & Gemini AI",
   "main": "dist/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
+    "postinstall": "tsc -p tsconfig.json",
+    "prestart": "node -e \"const fs=require('fs'),cp=require('child_process');if(!fs.existsSync('dist/server.js')){cp.execSync('npx tsc -p tsconfig.json',{stdio:'inherit'});}\"",
     "start": "node dist/server.js",
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
-    "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.9.5",
-    "ws": "^8.18.0"
-  },
-  "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/jsonwebtoken": "^9.0.7",
     "@types/node": "^22.10.5",
     "@types/ws": "^8.5.14",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.3"
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "typescript": "^5.7.3",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
   }
 }

@@ -27,25 +27,25 @@ export function BattingBowlingTables({
   );
 
   return (
-    <div className="glass-card rounded-2xl p-5 space-y-5">
+    <div className="pp-card rounded-2xl p-4 sm:p-5 space-y-5 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h2 className="text-base font-bold text-white">Innings Scorecard</h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-400 break-words">
             {displayed.battingTeam} vs {displayed.bowlingTeam} &bull; Extras:{" "}
             {displayed.wides + displayed.noBalls} (Wd {displayed.wides}, NB {displayed.noBalls})
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl bg-[#060c1b] p-1 border border-white/10">
+        <div className="inline-flex rounded-xl bg-[#040814] p-1 border border-white/10">
           {inningsList.map((inn) => (
             <button
               key={inn.inningsNumber}
               type="button"
               onClick={() => setSelectedInnings(inn.inningsNumber)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 displayed.inningsNumber === inn.inningsNumber
-                  ? "bg-sky-500 text-slate-950"
+                  ? "bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-bold"
                   : "text-slate-300 hover:text-white"
               }`}
             >

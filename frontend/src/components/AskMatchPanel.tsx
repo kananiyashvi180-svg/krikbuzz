@@ -127,12 +127,12 @@ export function AskMatchPanel({ matchId, title }: { matchId: string; title?: str
           onChange={(e) => setQuestion(e.target.value)}
           maxLength={400}
           placeholder="Ask about top scorer, run rate, bowler..."
-          className="flex-1 rounded-xl bg-[#060c1b] border border-white/15 focus:border-sky-400 outline-none px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500"
+          className="flex-1 min-w-0 min-h-[44px] rounded-xl bg-[#040814] border border-white/15 focus:border-cyan-400 outline-none px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500"
         />
         <button
           type="submit"
           disabled={loading || !question.trim()}
-          className="inline-flex items-center justify-center rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 font-bold px-3.5 py-2.5 transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-300 hover:to-blue-400 disabled:opacity-40 text-slate-950 font-bold px-3.5 py-2.5 transition-colors cursor-pointer shrink-0"
           aria-label="Ask AI"
         >
           <Send className="h-4 w-4" />

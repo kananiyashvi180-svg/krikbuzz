@@ -129,12 +129,12 @@ export function PredictionWidget({
           <p className="text-xs text-slate-300">
             Sign in to predict upcoming overs and climb the live fan leaderboard.
           </p>
-          <Link
-            href="/profile"
-            className="inline-flex items-center justify-center rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs px-4 py-2 transition-colors"
-          >
-            Sign In to Predict
-          </Link>
+            <Link
+              href="/login"
+              className="inline-flex items-center justify-center min-h-[42px] rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-300 hover:to-blue-400 text-slate-950 font-bold text-xs px-4 py-2 transition-colors"
+            >
+              Sign In to Predict
+            </Link>
         </div>
       ) : targetOver === null ? (
         <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 text-xs text-slate-400">
@@ -173,7 +173,7 @@ export function PredictionWidget({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 disabled:opacity-50 text-white font-bold text-xs sm:text-sm py-2.5 transition-all cursor-pointer"
+            className="w-full min-h-[44px] rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 disabled:opacity-50 text-slate-950 font-bold text-xs sm:text-sm py-2.5 transition-all cursor-pointer"
           >
             {submitting
               ? "Submitting..."

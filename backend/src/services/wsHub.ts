@@ -42,7 +42,7 @@ class WebSocketHub {
           return;
         }
 
-        const parsedUrl = new URL(req.url || "/", "http://localhost");
+        const parsedUrl = new URL(req.url || "/", "http://ws.internal");
         if (parsedUrl.pathname !== "/ws") {
           socket.destroy();
           return;
@@ -57,7 +57,7 @@ class WebSocketHub {
     });
 
     this.wss.on("connection", (ws: WebSocket, _req: http.IncomingMessage, parsedUrl?: URL) => {
-      const urlObj = parsedUrl || new URL(_req.url || "/ws", "http://localhost");
+      const urlObj = parsedUrl || new URL(_req.url || "/ws", "http://ws.internal");
       const matchId = (urlObj.searchParams.get("matchId") || "demo").trim() || "demo";
       const sinceRaw = urlObj.searchParams.get("since");
       const parsedSince = sinceRaw !== null ? Number(sinceRaw) : 0;
