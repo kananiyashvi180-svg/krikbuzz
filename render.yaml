@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: krikbuzz-live-backend
+    name: krikbuzz-live-kanani
     runtime: node
     rootDir: backend
     plan: free

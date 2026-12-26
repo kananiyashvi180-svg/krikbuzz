@@ -50,8 +50,8 @@ krikbuzz/
 
 | Variable | Description | Example |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | Backend REST API base URL | `https://krikbuzz-live-backend.onrender.com` |
-| `NEXT_PUBLIC_WS_URL` | Backend WebSocket base URL | `wss://krikbuzz-live-backend.onrender.com` |
+| `NEXT_PUBLIC_API_URL` | Backend REST API base URL | `https://krikbuzz-live-kanani.onrender.com` |
+| `NEXT_PUBLIC_WS_URL` | Backend WebSocket base URL | `wss://krikbuzz-live-kanani.onrender.com` |
 
 ## Local Setup
 
